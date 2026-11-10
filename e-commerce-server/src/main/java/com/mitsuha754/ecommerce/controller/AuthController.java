@@ -6,6 +6,7 @@ import com.mitsuha754.ecommerce.enums.ResultCodeEnum;
 import com.mitsuha754.ecommerce.result.R;
 import com.mitsuha754.ecommerce.dto.LoginDTO;
 import com.mitsuha754.ecommerce.dto.RegisterDTO;
+import com.mitsuha754.ecommerce.util.ClientIpUtil;
 import com.mitsuha754.ecommerce.util.CookieUtils;
 import com.mitsuha754.ecommerce.util.LoginUtil;
 import com.mitsuha754.ecommerce.vo.UserLoginVO;
@@ -39,6 +40,8 @@ public class AuthController {
     public R<UserLoginVO> login(@RequestBody @Valid LoginDTO loginDTO,
                                 HttpServletRequest request,
                                 HttpServletResponse response){
+
+        loginDTO.setClientIP(ClientIpUtil.getRealIp(request));
 
         LoginInnerDTO loginInnerDTO = authService.login(loginDTO);
 

@@ -3,6 +3,7 @@ package com.mitsuha754.ecommerce.interceptor;
 
 import com.mitsuha754.ecommerce.enums.ResultCodeEnum;
 import com.mitsuha754.ecommerce.exception.BusinessException;
+import com.mitsuha754.ecommerce.util.ClientIpUtil;
 import com.mitsuha754.ecommerce.util.LoginUtil;
 import com.mitsuha754.ecommerce.vo.UserLoginVO;
 
@@ -22,6 +23,8 @@ public class LoginInterceptor implements HandlerInterceptor {
 
     @Resource
     private LoginUtil loginUtil;
+
+    private ClientIpUtil clientIpUtil;
 
     @Getter
     public static ThreadLocal<UserLoginVO> USER = new ThreadLocal<>();
@@ -71,6 +74,7 @@ public class LoginInterceptor implements HandlerInterceptor {
             user.setUserId(claims.get("id", Integer.class));
             user.setUserName(claims.get("userName", String.class));
             user.setRole(claims.get("role", String.class));
+            user.setClientIp(clientIpUtil.getRealIp(request));
 
             USER.set(user);
 
@@ -92,4 +96,6 @@ public class LoginInterceptor implements HandlerInterceptor {
                                 Exception ex) {
         USER.remove();
     }
+
+
 }

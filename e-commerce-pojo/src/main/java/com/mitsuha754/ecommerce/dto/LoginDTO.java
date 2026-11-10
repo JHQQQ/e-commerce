@@ -21,6 +21,7 @@ public class LoginDTO {
      */
     @NotEmpty(message = "密码不能为空")
     private String password;
+
     /**
      * 是否记住登录状态
      */
@@ -36,5 +37,10 @@ public class LoginDTO {
      * 验证码
      */
     private String loginCaptcha ;
+
+    /**
+     * 登录IP地址
+     */
+    private String clientIP;
 
 }

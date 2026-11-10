@@ -7,11 +7,9 @@ import com.mitsuha754.ecommerce.dto.LoginDTO;
 import com.mitsuha754.ecommerce.dto.LoginInnerDTO;
 import com.mitsuha754.ecommerce.exception.BusinessException;
 
-import com.mitsuha754.ecommerce.interceptor.LoginInterceptor;
 import com.mitsuha754.ecommerce.mapper.AuthMapper;
 import com.mitsuha754.ecommerce.dto.RegisterDTO;
 import com.mitsuha754.ecommerce.entity.User;
-import com.mitsuha754.ecommerce.mapper.UserMapper;
 import com.mitsuha754.ecommerce.vo.UserLoginVO;
 import com.mitsuha754.ecommerce.service.AuthService;
 import com.mitsuha754.ecommerce.util.LoginUtil;
@@ -21,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.mindrot.jbcrypt.BCrypt;
 import cn.hutool.captcha.*;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -41,9 +38,6 @@ import java.util.concurrent.TimeUnit;
 public class AuthServiceImpl implements AuthService {
     @Resource
     private AuthMapper authMapper;
-
-    @Resource
-    private UserMapper userMapper;
 
     @Resource
     private RedisTemplate<String, Object> redisTemplate;
@@ -244,10 +238,10 @@ public class AuthServiceImpl implements AuthService {
         String userName = loginDTO.getUserName();
 
         // 限流：检查是否已锁定 或 是否已达失败阈值
-        checkLocked(userName);
+        checkLocked(loginDTO.getClientIP());
 
         //校验验证码
-        checkLoginCaptcha(userName, loginDTO.getVerify(), loginDTO.getLoginCaptcha());
+        checkLoginCaptcha(loginDTO.getClientIP(), loginDTO.getVerify(), loginDTO.getLoginCaptcha());
 
         //  根据用户名查用户
         User user = authMapper.login(userName);
@@ -274,7 +268,7 @@ public class AuthServiceImpl implements AuthService {
 
             //根据不同异常打印信息,重置验证码
         }catch (BusinessException e){
-            recordFail(userName);
+            recordFail(loginDTO.getClientIP());
             deleteCaptchaQuietly(loginDTO.getVerify());
             throw new BusinessException(e.getMessage());
 
@@ -326,7 +320,7 @@ public class AuthServiceImpl implements AuthService {
             // Redis 不可用：本次无法记住登录，但不阻断正常登录
             log.error("记住登录写入Redis失败（不影响本次登录）", e);
         }
-        log.info("{}登录, 身份:{}", userLoginVO.getUserId(), userLoginVO.getRole());
+        log.info("{}登录, 身份:{}, IP:{}", userLoginVO.getUserId(), userLoginVO.getRole(), loginDTO.getClientIP());
         deleteCaptchaQuietly(loginDTO.getVerify());
 
         loginInnerDTO.setUserLoginVO(userLoginVO);
@@ -363,7 +357,7 @@ public class AuthServiceImpl implements AuthService {
 
         Long expire = redisTemplate.getExpire(refreshToken);
         // 过期时间>0并且存在（getExpire 为 null 表示 key 不存在或 Redis 异常）
-        if (expire == null || expire <= 0) {
+        if (expire <= 0) {
             return loginInnerDTO;
         }
 

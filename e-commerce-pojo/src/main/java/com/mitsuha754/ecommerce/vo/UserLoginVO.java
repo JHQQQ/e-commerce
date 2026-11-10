@@ -13,6 +13,8 @@ public class UserLoginVO {
 
     private String role;
 
+    private String clientIp;
+
     //鉴权用的token
     private String accessToken;
 

@@ -12,3 +12,5 @@
 /.idea/dataSources/
 /.idea/runConfigurations/
 /.idea/inspectionProfiles/
+/e-commerce-server/src/main/resources/application-dev.yaml
+/e-commerce-server/src/main/resources/application-prod.yaml

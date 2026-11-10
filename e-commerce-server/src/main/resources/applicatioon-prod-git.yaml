@@ -1,0 +1,36 @@
+spring:
+  datasource:
+    username: ${DB_USER}
+    password: ${DB_PASS}
+    url: ${DB_URL:jdbc:mysql://localhost:3306/ecommerce?useSSL=true&serverTimezone=Asia/Shanghai&connectTimeout=5000&socketTimeout=30000&autoReconnect=true}
+
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASS:}
+
+  ai:
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY}
+
+jwt:
+  secret: ${JWT_SECRET}
+
+cors:
+  allowed-origins:
+
+logging:
+  charset:
+    console: UTF-8
+  level:
+    root: warn
+    org.springframework.web: info
+    org.springframework.web.servlet.mvc.method.annotation: info
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger : %msg%n"
+
+aliyun:
+  oss:
+    accessKeyId: ${OSS_ACCESS_KEY_ID}
+    accessKeySecret: ${OSS_ACCESS_KEY_SECRET}

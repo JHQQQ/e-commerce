@@ -7,11 +7,14 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 
+import org.apache.tomcat.util.http.fileupload.FileUploadException;
+import org.apache.tomcat.util.http.fileupload.MultipartStream;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
 import java.util.Objects;
@@ -34,6 +37,13 @@ public class GlobalExceptionHandler {
     // 捕获系统异常
     @ExceptionHandler(Exception.class)
     public R<?> handleSystemException(Exception e) {
+        if (e instanceof MultipartException && e.getCause() instanceof FileUploadException
+                && e.getCause().getCause() instanceof MultipartStream.MalformedStreamException) {
+            // 上传流意外中断，用户取消/断网
+            log.warn("文件上传流提前断开，可能是用户取消上传");
+            return R.error(ResultCodeEnum.SERVER_ERROR.getCode(),
+                    ResultCodeEnum.SERVER_ERROR.getMessage()); // 系统级错误
+        }
         log.error("系统异常：", e);
         return R.error(ResultCodeEnum.SERVER_ERROR.getCode(),
                 ResultCodeEnum.SERVER_ERROR.getMessage()); // 系统级错误

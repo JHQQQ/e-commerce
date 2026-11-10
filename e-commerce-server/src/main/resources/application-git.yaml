@@ -1,0 +1,58 @@
+server:
+  servlet:
+    context-path: /api
+  port: 8080
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 3MB
+      max-request-size: 10MB
+      file-size-threshold: 512KB
+  web:
+    resources:
+      add-mappings: false
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-timeout: 5000
+      connection-test-query: SELECT 1
+      validation-timeout: 3000
+      max-lifetime: 600000
+      keepalive-time: 60000
+
+  data:
+    redis:
+      database: 0
+      timeout: 10000ms
+      lettuce:
+        pool:
+          max-active: 32
+          max-idle: 16
+          min-idle: 8
+          max-wait: 3000ms
+
+  ai:
+    deepseek:
+      chat:
+        options:
+          max-tokens: 10000
+          temperature: 0.4
+        base-url: https://api.deepseek.com/
+
+jwt:
+  access-expire: 3000
+  refresh-expire: 2592000
+
+cors:
+  allow-credentials: true
+
+aliyun:
+  oss:
+    endpoint: oss-cn-beijing.aliyuncs.com
+    bucketName: mitsuha754
+    urlPrefix: https://mitsuha754.oss-cn-beijing.aliyuncs.com/
