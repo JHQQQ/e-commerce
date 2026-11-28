@@ -1,6 +1,7 @@
 package com.mitsuha754.ecommerce.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
@@ -16,13 +17,13 @@ import java.util.List;
  * 默认允许本地开发常用的 localhost 端口；生产环境请通过环境变量
  * CORS_ALLOWED_ORIGINS 覆盖为实际前端域名。
  * 支持两种取值：
- *  - 精确域名列表：https://shop.example.com
+ *  - 精确域名列表：<a href="https://shop.example.com">...</a>
  *  - 通配符 *：允许所有来源（配合 allowCredentials=false 使用）
  */
 @Configuration
 public class CorsConfig {
 
-    @Value("${cors.allowed-origins:http://localhost:5173,http://localhost:3000,http://localhost:8080,http://localhost:4173}")
+    @Value("${cors.allowed-origins}")
     private String allowedOrigins;
 
     // 是否允许携带凭证（cookie、authorization header）
